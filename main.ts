@@ -7,6 +7,7 @@
 // no matter how often they execute it.
 
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 // What the router says after dropping its owner mid-interview. It
 // does not apologise for a weak signal: it confesses it handed the
@@ -44,6 +45,9 @@ function assertValidEntry(line: string): void {
   if (!/\S/.test(line)) {
     throw new Error("entry must not be only whitespace");
   }
+  if (line !== line.trim()) {
+    throw new Error("entry must not have leading or trailing whitespace");
+  }
   if (Buffer.from(line, "utf8").toString("utf8") !== line) {
     throw new Error("entry must be valid UTF-8");
   }
@@ -55,8 +59,10 @@ function outputDirectory(): string {
 
 // The only directory touch here is creating the output folder itself;
 // nothing is chmodded anywhere, and no trailing newline is added to
-// the file, so entry.txt holds exactly the one line.
+// the file, so entry.txt holds exactly the one line. The output path
+// is built with join, so a trailing slash on MAKEFUN_OUTPUT_DIR can
+// never produce a doubled separator.
 assertValidEntry(ROUTER_ALIBI);
 const dir = outputDirectory();
 mkdirSync(dir, { recursive: true });
-writeFileSync(`${dir}/entry.txt`, ROUTER_ALIBI, "utf8");
+writeFileSync(join(dir, "entry.txt"), ROUTER_ALIBI, "utf8");
